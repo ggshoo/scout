@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { RoomState } from 'shared';
 
 interface Props {
@@ -7,54 +7,72 @@ interface Props {
 }
 
 export default function WaitingRoom({ roomState, myPlayerId }: Props) {
+  const [copied, setCopied] = useState(false);
+
   const copyLink = () => {
     const url = `${window.location.origin}?code=${roomState.joinCode}`;
-    navigator.clipboard.writeText(url).catch(() => {});
+    navigator.clipboard
+      .writeText(url)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      })
+      .catch(() => {});
+  };
+
+  const leave = () => {
+    sessionStorage.removeItem('scout_roomId');
+    sessionStorage.removeItem('scout_playerId');
+    window.location.href = window.location.origin;
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-4">
-      <div className="w-full max-w-md text-center">
-        <h1 className="text-4xl font-black text-yellow-400 mb-2">SCOUT</h1>
-        <h2 className="text-xl text-green-300 mb-6">Waiting for opponent…</h2>
+    <div className="max-w-md mx-auto mt-10 sm:mt-20 p-10 sm:p-12 text-center panel-lg">
+      <div className="relative w-24 h-24 mx-auto mb-10">
+        <div className="absolute inset-0 border-8 border-gray-900/10 rounded-full" />
+        <div className="absolute inset-0 border-8 border-blue-600 rounded-full border-t-transparent animate-spin" />
+      </div>
 
-        <div className="bg-green-800/60 rounded-2xl p-6 border border-green-600/40 mb-6">
-          <p className="text-green-300 text-sm mb-3">Share this code with your friend:</p>
-          <div className="text-4xl font-black tracking-widest text-yellow-400 font-mono mb-4">
-            {roomState.joinCode}
-          </div>
-          <div className="flex gap-2 justify-center">
-            <button
-              onClick={copyLink}
-              className="btn-secondary text-sm"
-            >
-              Copy Invite Link
-            </button>
-          </div>
-        </div>
+      <h2 className="text-3xl font-black text-gray-900 uppercase tracking-tighter italic mb-4">
+        Waiting for opponent…
+      </h2>
+      <p className="text-gray-400 text-xs font-black uppercase tracking-widest mb-2">Share this code</p>
+      <p className="text-5xl font-mono font-black text-blue-600 tracking-widest mb-8">{roomState.joinCode}</p>
 
-        <div className="space-y-2">
-          {roomState.players.map((p) => (
-            <div
-              key={p.id}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg ${
-                p.id === myPlayerId
-                  ? 'bg-yellow-500/20 border border-yellow-500/40 text-yellow-300'
-                  : 'bg-green-800/40 border border-green-600/40 text-green-300'
+      <div className="space-y-3 mb-8 text-left">
+        {roomState.players.map((p) => (
+          <div
+            key={p.id}
+            className="flex items-center gap-3 bg-white px-4 py-3 rounded-2xl border-4 border-gray-900 shadow-[4px_4px_0_0_rgba(0,0,0,1)]"
+          >
+            <span
+              className={`w-3 h-3 rounded-full border-2 border-gray-900 ${
+                p.connected ? 'bg-green-500' : 'bg-gray-300'
               }`}
-            >
-              <span className={`text-xs ${p.connected ? 'text-green-400' : 'text-gray-500'}`}>
-                {p.connected ? '●' : '○'}
-              </span>
-              <span>{p.name} {p.id === myPlayerId ? '(you)' : ''}</span>
-            </div>
-          ))}
-          {roomState.players.length < 2 && (
-            <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-800/20 border border-dashed border-green-700 text-green-600 text-sm italic">
-              ○ Waiting for player 2…
-            </div>
-          )}
-        </div>
+            />
+            <span className="font-black uppercase tracking-tight">
+              {p.name} {p.id === myPlayerId && <span className="text-blue-600">(you)</span>}
+            </span>
+          </div>
+        ))}
+        {roomState.players.length < 2 && (
+          <div className="flex items-center gap-3 px-4 py-3 rounded-2xl border-4 border-dashed border-gray-300 text-gray-400 font-black uppercase tracking-tight text-sm">
+            <span className="w-3 h-3 rounded-full border-2 border-gray-300" />
+            Player 2…
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-4">
+        <button onClick={copyLink} className="btn-outline w-full">
+          {copied ? 'Link copied!' : 'Copy Invite Link'}
+        </button>
+        <button
+          onClick={leave}
+          className="w-full py-2 text-red-500 font-black uppercase tracking-widest text-[10px] hover:underline"
+        >
+          Leave Room
+        </button>
       </div>
     </div>
   );

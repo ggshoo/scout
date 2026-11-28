@@ -7,96 +7,81 @@ interface Props {
   selected?: boolean;
   isScoutTarget?: boolean;
   onClick?: () => void;
-  /** If true, show both values (top=hi, bottom=lo or top=lo, bottom=hi) */
+  /** Show the other face's value under the main one */
   showBothValues?: boolean;
   /** Hide the card face (opponent's hand) */
   faceDown?: boolean;
   small?: boolean;
 }
 
-const VALUE_COLORS: Record<number, string> = {
-  1: 'text-red-600',
-  2: 'text-orange-500',
-  3: 'text-yellow-600',
-  4: 'text-green-600',
-  5: 'text-teal-600',
-  6: 'text-blue-600',
-  7: 'text-indigo-600',
-  8: 'text-purple-600',
-  9: 'text-pink-600',
-  10: 'text-rose-600',
+/** One bright color per value, with dark text on the light ones. */
+export const VALUE_COLORS: Record<number, string> = {
+  1: 'bg-pink-500 text-white',
+  2: 'bg-purple-500 text-white',
+  3: 'bg-blue-500 text-white',
+  4: 'bg-cyan-500 text-white',
+  5: 'bg-teal-500 text-white',
+  6: 'bg-green-500 text-white',
+  7: 'bg-lime-500 text-gray-900',
+  8: 'bg-yellow-400 text-gray-900',
+  9: 'bg-orange-500 text-white',
+  10: 'bg-red-500 text-white',
 };
+
+export const colorFor = (v: number) => VALUE_COLORS[v] ?? 'bg-gray-500 text-white';
+
+export function CardBack({ small = false }: { small?: boolean }) {
+  return (
+    <div
+      className={`${small ? 'w-9 h-14' : 'w-[54px] h-20'} bg-indigo-900 border-2 border-gray-900 rounded-xl shadow-[3px_3px_0_0_rgba(0,0,0,1)] flex items-center justify-center relative overflow-hidden flex-shrink-0`}
+    >
+      <div className="absolute inset-1 border-2 border-white/10 rounded-lg" />
+      <div className="w-5 h-8 border-2 border-white/5 rounded-md flex items-center justify-center">
+        <span className="text-[8px] text-white/10 font-black uppercase rotate-45">Scout</span>
+      </div>
+    </div>
+  );
+}
 
 export default function CardView({
   card,
   selected = false,
   isScoutTarget = false,
   onClick,
-  showBothValues = false,
+  showBothValues = true,
   faceDown = false,
   small = false,
 }: Props) {
+  if (faceDown) return <CardBack small={small} />;
+
   const visible = visibleValue(card);
   const other = card.face === 'lo' ? card.hi : card.lo;
-  const colorClass = VALUE_COLORS[visible] ?? 'text-gray-600';
-  const otherColorClass = VALUE_COLORS[other] ?? 'text-gray-400';
-
-  const width = small ? 'w-10' : 'w-14';
-  const height = small ? 'h-14' : 'h-20';
-  const fontSize = small ? 'text-lg' : 'text-2xl';
-  const smallFontSize = small ? 'text-[9px]' : 'text-[11px]';
-
-  if (faceDown) {
-    return (
-      <div
-        className={`${width} ${height} rounded-lg border-2 border-blue-900 bg-gradient-to-br from-blue-900 to-blue-800 shadow-md flex items-center justify-center`}
-        style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.03) 4px, rgba(255,255,255,0.03) 8px)' }}
-      >
-        <span className="text-blue-600 text-xl">🃏</span>
-      </div>
-    );
-  }
+  const clickable = !!onClick;
 
   return (
     <div
       onClick={onClick}
       className={[
-        'card-base',
-        width,
-        height,
-        'card-normal',
-        selected ? 'card-selected' : '',
-        isScoutTarget ? 'card-scout-target' : '',
-        onClick ? 'cursor-pointer hover:shadow-md' : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+        'border-2 border-gray-900 rounded-2xl flex flex-col items-center justify-center flex-shrink-0 select-none transition-all transform',
+        small ? 'w-[50px] py-2 shadow-[3px_3px_0_0_rgba(0,0,0,1)]' : 'w-[54px] py-4 px-1 shadow-[4px_4px_0_0_rgba(0,0,0,1)]',
+        clickable ? 'cursor-pointer hover:-translate-y-4 hover:shadow-[8px_8px_0_0_rgba(0,0,0,1)] active:scale-95' : '',
+        selected ? 'ring-4 ring-white -translate-y-4 scale-110 z-10 shadow-xl' : '',
+        isScoutTarget ? 'ring-4 ring-yellow-400 -translate-y-2' : '',
+        colorFor(visible),
+      ].join(' ')}
     >
-      {/* Top-left: visible value */}
-      <span className={`absolute top-1 left-1.5 ${fontSize} font-black leading-none ${colorClass}`}>
+      <span className={`${small ? 'text-2xl leading-tight' : 'text-2xl leading-none'} font-black tracking-tighter`}>
         {visible}
       </span>
-
-      {/* Bottom-right: other value (upside down) */}
       {showBothValues && (
         <span
-          className={`absolute bottom-1 right-1.5 ${smallFontSize} font-semibold leading-none ${otherColorClass} rotate-180`}
+          className={`opacity-70 font-mono font-bold leading-none w-full text-center ${
+            small ? 'text-[10px] mt-1' : 'text-[11px] mt-2 border-t border-black/10 pt-1'
+          }`}
         >
           {other}
         </span>
       )}
-
-      {/* Center pip */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className={`${small ? 'text-base' : 'text-xl'} font-black ${colorClass} opacity-20`}>
-          {visible}
-        </span>
-      </div>
-
-      {/* Card id (small, bottom center) – helps identify during play */}
-      <span className="absolute bottom-0.5 left-0 right-0 text-center text-[8px] text-gray-400 font-mono">
-        {card.lo}/{card.hi}
-      </span>
     </div>
   );
 }

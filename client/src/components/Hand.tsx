@@ -10,7 +10,7 @@ interface Props {
   phase: string;
   /** Whether we're in scout-insertion mode */
   insertMode?: boolean;
-  /** If in insert mode, which slot is hovered */
+  /** In insert mode, the slot the player picked */
   insertPos?: number | null;
   onInsertHover?: (pos: number | null) => void;
   onInsertConfirm?: (pos: number) => void;
@@ -24,55 +24,47 @@ export default function Hand({
   phase,
   insertMode = false,
   insertPos = null,
-  onInsertHover,
   onInsertConfirm,
 }: Props) {
   if (phase === 'lobby' || phase === 'game_end') return null;
 
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <p className="text-green-300 text-xs">Your Hand ({hand.length} cards)</p>
-      <div className="flex flex-wrap justify-center gap-1 items-end">
-        {insertMode && (
-          <InsertSlot
-            pos={0}
-            active={insertPos === 0}
-            onHover={onInsertHover}
-            onConfirm={onInsertConfirm}
-          />
-        )}
+  if (insertMode) {
+    return (
+      <div className="flex items-center gap-1 overflow-x-auto pt-6 pb-4 px-1">
+        <InsertSlot pos={0} active={insertPos === 0} onPick={onInsertConfirm} />
         {hand.map((card, i) => (
-          <React.Fragment key={card.id}>
-            <CardView
-              card={card}
-              index={i}
-              selected={selectedIndices.includes(i)}
-              showBothValues
-              onClick={isMyTurn && !insertMode ? () => onToggleCard(i) : undefined}
-            />
-            {insertMode && (
-              <InsertSlot
-                pos={i + 1}
-                active={insertPos === i + 1}
-                onHover={onInsertHover}
-                onConfirm={onInsertConfirm}
-              />
-            )}
-          </React.Fragment>
+          <div key={card.id} className="flex items-center gap-1">
+            <CardView card={card} small />
+            <InsertSlot pos={i + 1} active={insertPos === i + 1} onPick={onInsertConfirm} />
+          </div>
         ))}
       </div>
+    );
+  }
 
-      {isMyTurn && !insertMode && hand.length > 0 && (
-        <p className="text-yellow-400/60 text-xs">
+  return (
+    <div>
+      <div className="flex gap-2 pt-8 pb-4 overflow-x-auto px-2">
+        {hand.map((card, i) => (
+          <CardView
+            key={card.id}
+            card={card}
+            index={i}
+            selected={selectedIndices.includes(i)}
+            onClick={isMyTurn ? () => onToggleCard(i) : undefined}
+          />
+        ))}
+        {hand.length === 0 && (
+          <p className="text-gray-400 font-bold uppercase text-xs italic tracking-widest w-full text-center py-6">
+            No cards left
+          </p>
+        )}
+      </div>
+      {isMyTurn && hand.length > 0 && (
+        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">
           {selectedIndices.length > 0
             ? `${selectedIndices.length} card${selectedIndices.length > 1 ? 's' : ''} selected`
-            : 'Click cards to select a consecutive set'}
-        </p>
-      )}
-
-      {insertMode && (
-        <p className="text-blue-300 text-sm animate-pulse">
-          Click a slot (▼) to insert the scouted card
+            : 'Tap cards next to each other to build a set'}
         </p>
       )}
     </div>
@@ -82,24 +74,19 @@ export default function Hand({
 function InsertSlot({
   pos,
   active,
-  onHover,
-  onConfirm,
+  onPick,
 }: {
   pos: number;
   active: boolean;
-  onHover?: (pos: number | null) => void;
-  onConfirm?: (pos: number) => void;
+  onPick?: (pos: number) => void;
 }) {
   return (
-    <div
-      className={`w-3 flex items-center justify-center cursor-pointer transition-all duration-100 self-stretch ${
-        active ? 'bg-blue-500/40 w-5 rounded' : 'hover:bg-blue-500/20'
+    <button
+      onClick={() => onPick?.(pos)}
+      title="Insert here"
+      className={`w-8 h-16 flex-shrink-0 border-4 rounded-xl transition-all transform hover:scale-110 active:scale-95 shadow-[2px_2px_0_0_rgba(0,0,0,1)] ${
+        active ? 'bg-white border-blue-600 ring-4 ring-blue-300' : 'bg-blue-400 border-gray-900 hover:bg-blue-300'
       }`}
-      onMouseEnter={() => onHover?.(pos)}
-      onMouseLeave={() => onHover?.(null)}
-      onClick={() => onConfirm?.(pos)}
-    >
-      <span className={`text-xs ${active ? 'text-blue-300' : 'text-blue-600'}`}>▼</span>
-    </div>
+    />
   );
 }
