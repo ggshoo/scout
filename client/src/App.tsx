@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useSocket } from './hooks/useSocket';
 import Lobby from './components/Lobby';
 import WaitingRoom from './components/WaitingRoom';
 import GameTable from './components/GameTable';
+import Shell from './components/Shell';
 
 export default function App() {
   const {
@@ -23,34 +24,46 @@ export default function App() {
   // No room yet → Lobby
   if (!roomState) {
     return (
-      <Lobby
-        onCreateRoom={createRoom}
-        onJoinRoom={joinRoom}
-        connected={connected}
-        prefillCode={urlCode}
-      />
+      <Shell>
+        <Lobby
+          onCreateRoom={createRoom}
+          onJoinRoom={joinRoom}
+          connected={connected}
+          prefillCode={urlCode}
+        />
+      </Shell>
     );
   }
 
   // In room, waiting for second player
   if (roomState.players.length < 2 && (!gameState || gameState.phase === 'lobby')) {
-    return <WaitingRoom roomState={roomState} myPlayerId={myPlayerId ?? ''} />;
+    return (
+      <Shell joinCode={roomState.joinCode}>
+        <WaitingRoom roomState={roomState} myPlayerId={myPlayerId ?? ''} />
+      </Shell>
+    );
   }
 
   // Game in progress
   if (gameState && myPlayerId) {
     return (
-      <GameTable
-        gameState={gameState}
-        roomState={roomState}
-        myPlayerId={myPlayerId}
-        onAction={sendAction}
-        lastError={lastError}
-        onClearError={clearError}
-      />
+      <Shell joinCode={roomState.joinCode}>
+        <GameTable
+          gameState={gameState}
+          roomState={roomState}
+          myPlayerId={myPlayerId}
+          onAction={sendAction}
+          lastError={lastError}
+          onClearError={clearError}
+        />
+      </Shell>
     );
   }
 
   // Fallback: waiting for game to start after second player joined
-  return <WaitingRoom roomState={roomState} myPlayerId={myPlayerId ?? ''} />;
+  return (
+    <Shell joinCode={roomState.joinCode}>
+      <WaitingRoom roomState={roomState} myPlayerId={myPlayerId ?? ''} />
+    </Shell>
+  );
 }

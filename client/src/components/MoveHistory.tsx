@@ -6,24 +6,26 @@ interface Props {
 }
 
 export default function MoveHistory({ log }: Props) {
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Scroll inside the box only, so the page itself doesn't jump
+    if (boxRef.current) boxRef.current.scrollTop = boxRef.current.scrollHeight;
   }, [log.length]);
 
   return (
-    <div className="bg-green-900/50 border border-green-700/40 rounded-xl p-3 text-xs">
-      <p className="text-green-400 text-xs uppercase tracking-wider mb-2">Move History</p>
-      <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
-        {log.length === 0 && <p className="text-green-600 italic">No moves yet.</p>}
+    <div className="mt-8 bg-white/50 p-6 rounded-[2rem] border-4 border-gray-900 shadow-[4px_4px_0_0_rgba(0,0,0,1)]">
+      <h3 className="label mb-3">Move History</h3>
+      <div ref={boxRef} className="max-h-32 overflow-y-auto space-y-1 pr-1 text-sm">
+        {log.length === 0 && (
+          <p className="text-gray-400 font-bold uppercase text-xs italic tracking-widest">No moves yet</p>
+        )}
         {log.map((entry) => (
-          <p key={entry.seq} className="text-green-300/80">
-            <span className="text-green-500 mr-1">#{entry.seq + 1}</span>
+          <p key={entry.seq} className="text-gray-700 font-medium">
+            <span className="font-mono font-black text-gray-400 mr-2">#{entry.seq + 1}</span>
             {entry.description}
           </p>
         ))}
-        <div ref={bottomRef} />
       </div>
     </div>
   );

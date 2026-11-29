@@ -4,35 +4,57 @@
 
 @layer base {
   body {
-    @apply bg-green-900 text-white min-h-screen font-sans;
+    @apply bg-gray-50 text-gray-900 min-h-screen font-sans antialiased;
   }
 }
 
 @layer components {
-  .card-base {
-    @apply relative select-none cursor-pointer rounded-lg border-2 transition-all duration-150;
-    width: 3.5rem;
-    height: 5rem;
+  /* Cream panel with thick black border and hard drop shadow */
+  .panel {
+    @apply bg-[#fcf8f0] border-4 border-gray-900 rounded-[2.5rem] shadow-[8px_8px_0_0_rgba(0,0,0,1)];
   }
-  .card-normal {
-    @apply border-gray-300 bg-white text-gray-900;
+  .panel-lg {
+    @apply bg-[#fcf8f0] border-8 border-gray-900 rounded-[3rem] shadow-[12px_12px_0_0_rgba(0,0,0,1)];
   }
-  .card-selected {
-    @apply border-yellow-400 bg-yellow-50 -translate-y-3 shadow-lg shadow-yellow-400/40;
+  .label {
+    @apply font-black text-gray-900 uppercase tracking-wide;
   }
-  .card-scout-target {
-    @apply border-blue-400 bg-blue-50;
+  /* Chunky "pressable" buttons */
+  .btn-chunky {
+    @apply text-white font-black uppercase tracking-tight border-b-8 shadow-xl transition-all
+      active:border-b-0 active:translate-y-2
+      disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:border-b-8;
   }
-  .btn {
-    @apply px-4 py-2 rounded-lg font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+  .btn-small {
+    @apply text-white font-black uppercase tracking-wider text-sm px-6 py-3 rounded-2xl border-b-4 shadow-lg transition-all
+      active:border-b-0 active:translate-y-1
+      disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed;
   }
-  .btn-primary {
-    @apply btn bg-yellow-500 hover:bg-yellow-400 text-gray-900;
+  .btn-outline {
+    @apply bg-white text-gray-900 font-black uppercase tracking-widest text-sm py-4 rounded-2xl border-4 border-gray-900
+      shadow-[4px_4px_0_0_rgba(0,0,0,1)] hover:bg-blue-50 active:translate-y-1 active:shadow-none transition-all;
   }
-  .btn-secondary {
-    @apply btn bg-gray-700 hover:bg-gray-600 text-white;
+  .field {
+    @apply w-full border-4 border-gray-900 p-4 rounded-2xl bg-white font-black text-gray-900
+      shadow-[4px_4px_0_0_rgba(0,0,0,0.1)] focus:border-blue-600 focus:outline-none placeholder:text-gray-400;
   }
-  .btn-danger {
-    @apply btn bg-red-700 hover:bg-red-600 text-white;
-  }
+}
+
+.heart {
+  display: inline-block;
+  animation: heartBeat 2.2s ease-in-out infinite;
+}
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  10% { transform: scale(1.06); }
+  20% { transform: scale(1); }
+  30% { transform: scale(1.04); }
+  40% { transform: scale(1); }
+}
+.pop-in {
+  animation: popIn 0.3s ease-out;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }
